@@ -25,8 +25,11 @@ under the CC BY-SA license of the other Kalulu repositories.
 | [Kalulu-Booklets](https://github.com/Excello-Recherche-Education/Kalulu-Booklets) | through its `kalulu-languages/` | every font a booklet prints with |
 
 Each repository records the commit of this one it uses, and moves to a newer
-one in a pull request of its own. A clone needs `--recurse-submodules`, or
-`git submodule update --init --recursive` afterwards.
+one in a pull request of its own. Dependabot opens those pull requests by
+itself: each of them checks its submodule against this repository's `main`
+every day (Kalulu-Booklets checks its `kalulu-languages/`, which brings the
+fonts with it). Merging them stays a decision. A clone needs
+`--recurse-submodules`, or `git submodule update --init --recursive` afterwards.
 
 **The two Godot projects must keep mounting it at `res://fonts/`.** Godot writes
 an `.import` file beside every font it finds, and those files are committed
@@ -36,12 +39,14 @@ rewrite them and the submodule would show as modified.
 
 ## Changing or adding a font
 
-Every change is a pull request here. The **Check** workflow (`tools/check.sh`)
-makes sure every font has:
+Every change is a pull request here. The **Check** workflow (`tools/check.sh`),
+run on every pull request and every push to `main`, makes sure every font has:
 
-- its `.import` file;
-- a license text in its folder;
+- its `.import` file, written for its `res://fonts/` path;
+- a license text in its folder (`OFL.txt`, or a `LICENSE` / `LICENCE` file);
 - a line in `LICENSE.md` naming the font file in backticks.
+
+It also refuses an `.import` file whose font is gone.
 
 1. Put the font in its folder. A new family gets a folder of its own
    (`andika/Andika-Regular.ttf`), with its license text beside it. Check first
@@ -51,9 +56,10 @@ makes sure every font has:
 2. Run `tools/import.sh`, which writes the `.import` file with Godot (set
    `GODOT`, or have `godot` on the `PATH`).
 3. Describe the font in `LICENSE.md`, as the others are.
-4. Once the pull request is merged, move the pointer in each repository that
-   should use the change, in a pull request there. A booklet font only needs
-   Kalulu-Languages; Mulish needs all of them.
+4. Once the pull request is merged, the pointer moves in each repository that
+   should use the change, in a pull request there; Dependabot opens them at
+   its next daily run (see above). A booklet font only needs Kalulu-Languages, and
+   Kalulu-Booklets through it; Mulish needs all of them.
 5. **A new folder is also added to the `exclude_filter` of Kalulu-Frontend's
    export presets.** Otherwise the game ships a font it never uses: it exports
    every resource, and Godot's filters cannot say "everything but `mulish/`".
